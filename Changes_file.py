@@ -1,28 +1,31 @@
-print("\n===== FULL DATASET DISTRIBUTION =====")
+# Investigate missing Balance Type records
+
+balance_col = "Balance Type"
+
+missing_balance_df = filtered_df[
+    filtered_df[balance_col].isna()
+].copy()
+
+print("\n===== MISSING BALANCE TYPE ANALYSIS =====")
+
+print("Total missing records:", len(missing_balance_df))
+
+print("\nFinancial amount distribution:")
 
 print(
-    pd.crosstab(
-        merged_df["Transaction Party"],
-        merged_df[balance_col],
-        dropna=False
-    )
+    missing_balance_df[
+        "Amount in K EUR"
+    ].describe()
 )
 
-print("\n===== FILTERED DATASET DISTRIBUTION =====")
+print("\nSample missing Balance Type records:")
 
 print(
-    pd.crosstab(
-        filtered_df["Transaction Party"],
-        filtered_df[balance_col],
-        dropna=False
-    )
+    missing_balance_df.head(10).to_string()
 )
 
-print("\n===== FILTERED NON-NULL BALANCE RECORDS =====")
+print("\nTransaction Party distribution:")
 
 print(
-    filtered_df.loc[
-        filtered_df[balance_col].notna(),
-        [ "Transaction Party", balance_col]
-    ].value_counts()
+    missing_balance_df["Transaction Party"].value_counts()
 )
