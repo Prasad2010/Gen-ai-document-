@@ -1,54 +1,21 @@
-# ==========================================
-# TRANSACTION PARTY FILTER
-# ==========================================
+print("\n===== PERIOD / BALANCE RECONCILIATION =====")
 
-selected_parties = ["Third party", "Inter-Company"]  # Testing selection
+reconciliation_source = filtered_df.copy()
+reconciliation_attribution = attribution_data.copy()
 
-filtered_df = filter_by_transaction_party(
-    df=merged_df,
-    selected_party=selected_parties
+print("Filtered source records:", len(reconciliation_source))
+print("Attribution records:", len(reconciliation_attribution))
+
+print(
+    "Filtered source total:",
+    pd.to_numeric(
+        reconciliation_source[amount_col], errors="coerce"
+    ).sum()
 )
 
-print("\nSELECTED TRANSACTION PARTY")
-print(selected_parties)
-print("Original records:", len(merged_df))
-print("Filtered records:", len(filtered_df))
-
-
-
-
-
-
-unknown_mask = filtered_df[grain_cols].isna().any(axis=1)
-
-unknown_source = filtered_df.loc[unknown_mask].copy()
-
-attribution_data = filtered_df.copy()
-
-
-
-
-
-
-source_total = pd.to_numeric(
-    filtered_df[amount_col], errors="coerce"
-).sum()
-
-
-
-
-
-print("Total filtered source records:", len(filtered_df))
-
-
-
-
-
-
-assert len(attribution_data) == len(filtered_df)
-
-
-
-
-
-
+print(
+    "Attribution total:",
+    pd.to_numeric(
+        reconciliation_attribution[amount_col], errors="coerce"
+    ).sum()
+)
