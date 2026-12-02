@@ -1,12 +1,10 @@
-print("\n===== PARTY / BALANCE TYPE DISTRIBUTION =====")
-
-print(
-    pd.crosstab(
-        [
-            df["Closing Date"],
-            df["Transaction Party"]
-        ],
-        df["Balance Type"],
-        margins=True
+diagnostic = (
+    df.groupby(
+        ["Closing Date", "Transaction Party", "Balance Type"],
+        dropna=False
     )
+    .size()
+    .reset_index(name="Record Count")
 )
+
+print(diagnostic.to_string(index=False))
