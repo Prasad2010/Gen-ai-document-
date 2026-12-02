@@ -1,51 +1,151 @@
-balance_types = ["Gross value", "Impairment", "Carrying Amount"]
+1. Update transaction_party_filter.py
+Replace the existing function with this complete implementation:
 
-for bal in balance_types:
 
-    col_new = (date_new, bal)
-    col_old = (date_old, bal)
+import pandas as pd
 
-    # Get values safely.
-    # If a balance type is missing, treat it as zero.
 
-    new_values = (
-        pivot_df[col_new]
-        if col_new in pivot_df.columns
-        else pd.Series(0.0, index=pivot_df.index)
-    )
+def filter_by_transaction_party(
+    df: pd.DataFrame,
+    selected_party: list[str],
+    column: str = "Transaction Party"
+) -> pd.DataFrame:
+    """
+    Filter source DataFrame by selected Transaction Party values.
+    Supports Third party, Inter-Company, or both.
+    """
 
-    old_values = (
-        pivot_df[col_old]
-        if col_old in pivot_df.columns
-        else pd.Series(0.0, index=pivot_df.index)
-    )
+    if df is None or df.empty:
+        raise ValueError("Input dataframe is empty.")
 
-    new_values = pd.to_numeric(
-        new_values, errors="coerce"
-    ).fillna(0)
+    if column not in df.columns:
+        raise KeyError(f"Required column '{column}' not found.")
 
-    old_values = pd.to_numeric(
-        old_values, errors="coerce"
-    ).fillna(0)
+    if not selected_party:
+        raise ValueError("Please select at least one Transaction Party.")
 
-    # ----- Absolute Variation -----
+    selected_values = [
+        value.strip().casefold()
+        for value in selected_party
+    ]
 
-    abs_series = new_values - old_values
+    filtered_df = df.loc[
+        df[column]
+        .astype("string")
+        .str.strip()
+        .str.casefold()
+        .isin(selected_values)
+    ].copy()
 
-    abs_vars[("Absolute Variation", bal)] = abs_series
-
-    # ----- Percentage Variation -----
-
-    with np.errstate(divide="ignore", invalid="ignore"):
-
-        pct_series = np.where(
-            old_values == 0,
-            np.nan,
-            (abs_series / np.abs(old_values)) * 100
+    if filtered_df.empty:
+        raise ValueError(
+            f"No records found for {selected_party}."
         )
 
-    pct_vars[("Percentage Variation", bal)] = pd.Series(
-        pct_series,
-        index=pivot_df.index,
-        name=("Percentage Variation", bal)
-    )
+    return filtered_df
+
+
+
+
+
+
+
+
+
+
+
+2. Add the filter to app.py
+First, add this import alongside your other imports:
+
+
+
+
+
+
+
+from functions.transaction_party_filter import (
+    filter_by_transaction_party
+)
+
+
+
+
+
+
+
+
+
+Then, immediately after loading your original input DataFrame, add:
+
+
+
+
+
+
+
+
+
+# ==========================================
+# TRANSACTION PARTY FILTER
+# ==========================================
+
+st.subheader("Analysis Filters")
+
+available_parties = ["Third party", "Inter-Company"]
+
+selected_parties = st.multiselect(
+    "Transaction Party",
+    options=available_parties,
+    default=available_parties,
+    help="Select one or both Transaction Party categories."
+)
+
+if not selected_parties:
+    st.warning("Please select at least one Transaction Party.")
+    st.stop()
+
+# Apply filter to source data
+filtered_df = filter_by_transaction_party(
+    df=merged_df,
+    selected_party=selected_parties
+)
+
+st.caption(
+    f"Records selected: {len(filtered_df):,} "
+    f"| Transaction Party: {', '.join(selected_parties)}"
+)
+
+
+
+
+
+
+
+
+
+3. Important: Connect the filtered DataFrame to your existing workflow
+This is the most important part.
+Wherever your app.py currently calls the Agentic workflow using:
+change the input argument to:
+
+merged_df to
+
+
+
+
+
+filtered_df
+
+
+
+
+
+
+
+
+
+
+
+
+
+
