@@ -8,3 +8,5 @@ diagnostic = (
 )
 
 print(diagnostic.to_string(index=False))
+
+
