@@ -1,31 +1,54 @@
-# Investigate missing Balance Type records
+# 3. Validate balance types
 
-balance_col = "Balance Type"
+expected_types = {"Gross value", "Impairment"}
 
-missing_balance_df = filtered_df[
-    filtered_df[balance_col].isna()
-].copy()
-
-print("\n===== MISSING BALANCE TYPE ANALYSIS =====")
-
-print("Total missing records:", len(missing_balance_df))
-
-print("\nFinancial amount distribution:")
-
-print(
-    missing_balance_df[
-        "Amount in K EUR"
-    ].describe()
+available_types = set(
+    working["Balance Type"]
+    .dropna()
+    .str.strip()
+    .str.casefold()
+    .unique()
 )
 
-print("\nSample missing Balance Type records:")
+missing_types = expected_types - available_types
+
+if missing_types:
+    print(
+        f"WARNING: Missing balance types: {missing_types}"
+    )
+
+    print(
+        "Available balance types:",
+        available_types
+    )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+print("\nTRANSACTION PARTY / BALANCE TYPE CHECK")
 
 print(
-    missing_balance_df.head(10).to_string()
+    pd.crosstab(
+        working["Transaction Party"],
+        working["Balance Type"],
+        dropna=False
+    )
 )
 
-print("\nTransaction Party distribution:")
 
-print(
-    missing_balance_df["Transaction Party"].value_counts()
-)
