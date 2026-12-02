@@ -1,21 +1,7 @@
-print("\n===== PERIOD / BALANCE RECONCILIATION =====")
-
-reconciliation_source = filtered_df.copy()
-reconciliation_attribution = attribution_data.copy()
-
-print("Filtered source records:", len(reconciliation_source))
-print("Attribution records:", len(reconciliation_attribution))
-
+print("\n===== ATTRIBUTION DATA CHECK =====")
+print("Filtered dataframe:", len(filtered_df))
+print("Attribution dataframe:", len(attribution_data))
 print(
-    "Filtered source total:",
-    pd.to_numeric(
-        reconciliation_source[amount_col], errors="coerce"
-    ).sum()
+    "Attribution Transaction Party distribution:"
 )
-
-print(
-    "Attribution total:",
-    pd.to_numeric(
-        reconciliation_attribution[amount_col], errors="coerce"
-    ).sum()
-)
+print(attribution_data["Transaction Party"].value_counts(dropna=False))
