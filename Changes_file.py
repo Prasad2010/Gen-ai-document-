@@ -1,15 +1,12 @@
-print("\n===== BALANCE TYPE DIAGNOSTICS =====")
+print("\n===== PARTY / BALANCE TYPE DISTRIBUTION =====")
 
-print("Current date:", current_date)
-print("Previous date:", previous_date)
-
-print("\nAvailable dates:")
-print(sorted(working["Closing Date"].dropna().unique()))
-
-print("\nBalance types by reporting date:")
 print(
-    working.groupby(
-        ["Closing Date", "Balance Type"],
-        dropna=False
-    )["Amount in K EUR"].agg(["count", "sum"])
+    pd.crosstab(
+        [
+            df["Closing Date"],
+            df["Transaction Party"]
+        ],
+        df["Balance Type"],
+        margins=True
+    )
 )
