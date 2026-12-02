@@ -1,14 +1,15 @@
-print("\n===== BALANCE TYPE DIAGNOSTIC =====")
+print("\n===== FULL DATASET DISTRIBUTION =====")
 
-balance_col = "Balance Type"
+print(
+    pd.crosstab(
+        merged_df["Transaction Party"],
+        merged_df[balance_col],
+        dropna=False
+    )
+)
 
-print("\nOriginal dataframe:")
-print(merged_df[balance_col].value_counts(dropna=False))
+print("\n===== FILTERED DATASET DISTRIBUTION =====")
 
-print("\nFiltered dataframe:")
-print(filtered_df[balance_col].value_counts(dropna=False))
-
-print("\nTransaction Party vs Balance Type:")
 print(
     pd.crosstab(
         filtered_df["Transaction Party"],
@@ -17,5 +18,11 @@ print(
     )
 )
 
-print("\nUnique balance types:")
-print(filtered_df[balance_col].unique())
+print("\n===== FILTERED NON-NULL BALANCE RECORDS =====")
+
+print(
+    filtered_df.loc[
+        filtered_df[balance_col].notna(),
+        [ "Transaction Party", balance_col]
+    ].value_counts()
+)
