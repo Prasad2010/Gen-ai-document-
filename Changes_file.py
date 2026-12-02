@@ -1,13 +1,9 @@
-print("\nDEBUG - EXPOSURE COMPARISON")
-print("DataFrame columns:")
-print(working.columns.tolist())
+print("\nSOURCE DATAFRAME COLUMNS:")
+print(df.columns.tolist())
 
-print("\nColumn names with representations:")
-for col in working.columns:
-    print(repr(col))
+print("\nTRANSACTION PARTY AVAILABLE:")
+print("Transaction Party" in df.columns)
 
-print("\nDataFrame index names:")
-print(working.index.names)
 
-print("\nDataFrame shape:")
-print(working.shape)
+
+
