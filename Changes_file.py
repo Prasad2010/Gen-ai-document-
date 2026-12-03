@@ -1,85 +1,75 @@
-if save_result:
 
-    output_dir = PROJECT_ROOT / "output_data"
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    filename = output_name or "latest_run.pkl"
-    output_file = output_dir / filename
-
-    with open(output_file, "wb") as file:
-        pickle.dump(final_result, file)
-
-
-
-
-
-
-Prepare Dashboard data
-
-
-
-
-
-
-
-
-
-import pandas as pd
 import pickle
 from pathlib import Path
+import pandas as pd
+import yaml
 
-from functions.run_analysis import run_analysis
+from orchestration.workflow import workflow
+from reporting.exposure_reporting_pipeline import (
+    generate_exposure_reports
+)
+from functions.transaction_party_filter import (
+    filter_by_transaction_party
+)
 
-PROJECT_ROOT = Path(__file__).resolve().parent
 
-DATA_FILE = PROJECT_ROOT / "output_data" / "merged_df.csv"
-OUTPUT_DIR = PROJECT_ROOT / "output_data"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-# 1. Load source data
-merged_df = pd.read_csv(DATA_FILE)
 
-# 2. Define the three populations
-selections = {
-    "analysis_all.pkl": [
-        "Third party",
-        "Inter-Company"
-    ],
-    "analysis_third_party.pkl": [
-        "Third party"
-    ],
-    "analysis_inter_company.pkl": [
-        "Inter-Company"
-    ]
-}
+def run_analysis(
+    merged_df,
+    selected_parties,
+    save_result=True,
+    output_name=None
+):
 
-# 3. Run and save each analysis
-for filename, parties in selections.items():
-
-    print(f"\nPreparing: {filename}")
-
-    result = run_analysis(
-        merged_df=merged_df,
-        selected_parties=parties,
-        save_result=False
+    # 1. Filter source data
+    filtered_df = filter_by_transaction_party(
+        df=merged_df,
+        selected_party=selected_parties
     )
 
-    result["selected_parties"] = parties
-    result["filtered_record_count"] = len(
-        merged_df[
-            merged_df["Transaction Party"].astype("string")
-            .str.strip()
-            .str.casefold()
-            .isin([p.casefold() for p in parties])
-        ]
-    )
+    # 2. Load configuration
+    config_path = PROJECT_ROOT / "config" / "config.yaml"
 
-    output_file = OUTPUT_DIR / filename
+    with open(config_path, "r") as file:
+        config = yaml.safe_load(file)
 
-    with open(output_file, "wb") as file:
-        pickle.dump(result, file)
+    # 3. Prepare graph state
+    initial_state = {
+        "raw_data": filtered_df,
+        "config": config,
+        "dimensions": ["Product", "STAGE", "CTM"],
+        "drilldown_dims": [
+            "Corporate name (Principal restitution party)"
+        ],
+        "measure": "Carrying Amount",
+        "top_n": 3
+    }
 
-    print(f"Saved: {output_file}")
+    # 4. Execute complete Agentic workflow
+    final_result = workflow.invoke(initial_state)
 
-print("\nALL THREE DASHBOARD DATASETS PREPARED")
+    # 5. Generate exposure reports
+    exposure_results = generate_exposure_reports(filtered_df)
 
+    final_result["exposure_reports"] = exposure_results
 
+    # 6. Store selection details
+    final_result["selected_parties"] = selected_parties
+    final_result["filtered_record_count"] = len(filtered_df)
+
+    # 7. Save dashboard output (optional)
+    if save_result:
+
+        output_dir = PROJECT_ROOT / "output_data"
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        filename = output_name or "latest_run.pkl"
+        output_file = output_dir / filename
+
+        with open(output_file, "wb") as file:
+            pickle.dump(final_result, file)
+
+    return final_result
+    
