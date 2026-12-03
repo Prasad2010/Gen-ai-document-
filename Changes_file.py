@@ -1,50 +1,50 @@
+# ==========================================
+# ANALYSIS FILTER
+# ==========================================
 
-# 3. Run all three analyses before saving
+st.subheader("Analysis Filters")
 
-prepared_results = {}
+available_parties = [
+    "Third party",
+    "Inter-Company"
+]
 
-for filename, parties in selections.items():
+selected_parties = st.multiselect(
+    "Transaction Party",
+    options=available_parties,
+    default=available_parties,
+    help="Select one or both Transaction Party categories."
+)
 
-    print(f"\nPreparing: {filename}")
-    print(f"Selected parties: {parties}")
-
-    result = run_analysis(
-        merged_df=merged_df,
-        selected_parties=parties,
-        save_result=False
-    )
-
-    # Store selection details
-    result["selected_parties"] = parties
-
-    result["filtered_record_count"] = len(
-        merged_df[
-            merged_df["Transaction Party"]
-            .astype("string")
-            .str.strip()
-            .str.casefold()
-            .isin([p.casefold() for p in parties])
-        ]
-    )
-
-    prepared_results[filename] = result
-
-    print(
-        f"Analysis completed. "
-        f"Records: {result['filtered_record_count']:,}"
-    )
+if not selected_parties:
+    st.warning("Please select at least one Transaction Party.")
+    st.stop()
 
 
-# 4. Save only after all three analyses complete
+# ==========================================
+# LOAD PRECOMPUTED RESULTS
+# ==========================================
 
-for filename, result in prepared_results.items():
+if len(selected_parties) == 2:
+    result_filename = "analysis_all.pkl"
 
-    output_file = OUTPUT_DIR / filename
+elif selected_parties[0] == "Third party":
+    result_filename = "analysis_third_party.pkl"
 
-    with open(output_file, "wb") as file:
-        pickle.dump(result, file)
-
-    print(f"Saved: {output_file}")
+else:
+    result_filename = "analysis_inter_company.pkl"
 
 
-print("\nALL THREE DASHBOARD DATASETS PREPARED SUCCESSFULLY")
+RESULT_FILE = PROJECT_ROOT / "output_data" / result_filename
+
+if not RESULT_FILE.exists():
+    st.error(f"Precomputed results not found: {result_filename}")
+    st.stop()
+
+with open(RESULT_FILE, "rb") as file:
+    final_result = pickle.load(file)
+
+st.caption(
+    f"Showing results for: {', '.join(selected_parties)} "
+    f"| Records: {final_result.get('filtered_record_count', 0):,}"
+)
