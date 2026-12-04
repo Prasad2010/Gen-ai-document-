@@ -1,43 +1,46 @@
-# ==========================================
-# VARIANCE COMMENTARY
-# ==========================================
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from openai import OpenAI
 
-st.markdown("### Variance Commentary")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-llm_commentary = result.get("llm_commentary")
+load_dotenv(PROJECT_ROOT / ".env")
 
-if llm_commentary and str(llm_commentary).strip():
-    st.markdown(llm_commentary)
-else:
-    st.info(
-        "LLM commentary is not available for this dimension."
+
+def get_llm_client():
+
+    api_key = os.getenv("LLM_API_KEY")
+    base_url = os.getenv("LLM_BASE_URL")
+
+    if not api_key:
+        raise ValueError("LLM_API_KEY is not configured.")
+
+    if not base_url:
+        raise ValueError("LLM_BASE_URL is not configured.")
+
+    client = OpenAI(
+        api_key=api_key,
+        base_url=base_url
     )
 
+    return client
 
 
+def call_llm(system_prompt, user_prompt):
 
+    client = get_llm_client()
 
-
-
-
-
-
-
-with st.expander("LLM Debug Information"):
-
-    st.write("Available result keys:")
-    st.write(list(result.keys()))
-
-    st.write("LLM commentary:")
-    st.write(llm_commentary)
-
-    st.write("LLM step status:")
-    st.write(
-        result.get("step_results", {}).get(
-            "llm_commentary_generation"
-        )
+    response = client.chat.completions.create(
+        model=os.getenv("LLM_MODEL", "mistral"),
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt}
+        ],
+        temperature=0.2
     )
 
+    return response.choices[0].message.content
 
 
 
@@ -50,6 +53,17 @@ with st.expander("LLM Debug Information"):
 
 
 
+pip install python-dotenv openai
 
 
+
+
+
+
+
+
+
+
+
+python -c "from dotenv import load_dotenv; import os; load_dotenv(); print('API key loaded:', bool(os.getenv('LLM_API_KEY'))); print('Base URL loaded:', bool(os.getenv('LLM_BASE_URL'))); print('Model loaded:', bool(os.getenv('LLM_MODEL')))"
 
