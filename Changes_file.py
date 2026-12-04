@@ -1,19 +1,16 @@
 # ==========================================
-# LLM GENERATED VARIANCE COMMENTARY
+# VARIANCE COMMENTARY
 # ==========================================
 
 st.markdown("### Variance Commentary")
 
 llm_commentary = result.get("llm_commentary")
 
-if llm_commentary:
-
+if llm_commentary and str(llm_commentary).strip():
     st.markdown(llm_commentary)
-
 else:
-
     st.info(
-        "Commentary is not available for this dimension."
+        "LLM commentary is not available for this dimension."
     )
 
 
@@ -26,97 +23,24 @@ else:
 
 
 
-from functions.commentary_agent import (
-    generate_variance_commentary
-)
+with st.expander("LLM Debug Information"):
 
+    st.write("Available result keys:")
+    st.write(list(result.keys()))
 
+    st.write("LLM commentary:")
+    st.write(llm_commentary)
 
-
-
-
-
-
-
-
-
-    "llm_commentary_generation": {
-        "status": "PENDING",
-        "execution_time": None,
-        "error": None
-    }
-
-
-
-
-
-
-
-
-
-
-
-# ==========================================
-# STEP 4: GENERATE LLM COMMENTARY
-# ==========================================
-
-llm_commentary = None
-
-if commentary_json is not None:
-
-    try:
-        llm_commentary = execute_step(
-            "llm_commentary_generation",
-            lambda: generate_variance_commentary(
-                commentary_json
-            )
+    st.write("LLM step status:")
+    st.write(
+        result.get("step_results", {}).get(
+            "llm_commentary_generation"
         )
-
-        print(
-            f"{dimension}: LLM commentary generated successfully"
-        )
-
-    except Exception as e:
-
-        # Preserve the completed analysis even if LLM fails
-        llm_commentary = None
-
-        print(
-            f"{dimension}: LLM commentary failed: {e}"
-        )
+    )
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-"llm_commentary": llm_commentary,
-
-
-
-
-
-
-
-
-
-
-st.markdown("### 4. LLM Generated Commentary")
-
-llm_commentary = result.get("llm_commentary")
-
-if llm_commentary:
-    st.markdown(llm_commentary)
-else:
-    st.info("LLM commentary is not available.")
 
 
 
